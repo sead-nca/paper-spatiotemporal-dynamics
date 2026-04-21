@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On the Spatiotemporal Dynamics of Generalization in Neural Networks</title>
+  <meta name="description" content="Three physics-inspired postulates — relativistic causality, spacetime symmetry, and dissipation — derive the SEAD architecture, a neural cellular automaton that achieves perfect length generalization on parity, addition (L=16 to L=1,000,000), and Rule 110.">
+  <link rel="stylesheet" href="shared/sead.css">
+</head>
+<body>
+  <script src="shared/sead.js"></script>
+
+  <!-- ════════════════════════════════════════════════════════
+       TITLE
+       ════════════════════════════════════════════════════════ -->
+
+  <div class="sead-title">
+    <h1>On the Spatiotemporal Dynamics of Generalization in Neural Networks</h1>
+  </div>
+
+  <div class="sead-byline">
+    <div class="sead-byline-content">
+      <div>
+        <h3>Author</h3>
+        <p>Zichao Wei</p>
+      </div>
+      <div>
+        <h3>Affiliation</h3>
+        <p>Saarland University</p>
+      </div>
+      <div>
+        <h3>Date</h3>
+        <p>April 2026</p>
+      </div>
+      <div>
+        <h3>Links</h3>
+        <p><a href="https://arxiv.org/abs/2602.01651">arXiv</a> · <a href="https://github.com/sead-nca/paper-spatiotemporal-dynamics">Code</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       ARTICLE
+       ════════════════════════════════════════════════════════ -->
+
+  <div class="sead-article">
+
+    <!-- ──────────────── 1. INTRODUCTION ──────────────── -->
+
+    <h2 id="introduction">1. Introduction</h2>
+
+    <p>
+      Neural networks struggle with length generalization: a model trained on sequences of length
+      $L$ typically fails when tested on sequences of length $L' \gg L$. Transformer-based
+      architectures<cite data-key="Vaswani-2017"></cite>, despite their empirical success across
+      natural language processing, rely on global attention mechanisms that scale quadratically
+      with sequence length and offer no structural guarantee that computation learned at one scale
+      will transfer to another.
+    </p>
+
+    <p>
+      Current approaches to this problem are largely empirical: positional encoding modifications,
+      data augmentation strategies, curriculum learning. They lack a principled foundation that
+      explains <em>why</em> generalization should or should not occur. We argue that the failure
+      of length generalization is not a deficiency of particular architectures but a consequence
+      of violating fundamental physical constraints on information processing.
+    </p>
+
+    <p>
+      This paper proposes three physics-inspired postulates — <em>relativistic causality</em>,
+      <em>spacetime symmetry</em>, and <em>dissipation</em> — and shows that any architecture
+      satisfying all three necessarily takes the form of a neural cellular
+      automaton<cite data-key="Mordvintsev-2020"></cite>. We call the resulting architecture
+      <strong>SEAD</strong> (Spatiotemporal Evolution with Attractor Dynamics). The postulates
+      are not merely sufficient conditions for generalization; they provide a physical explanation
+      for <em>why</em> it occurs.
+    </p>
+
+    <p>
+      We validate SEAD on three tasks that span a range of computational complexity: the parity
+      function, integer addition, and Rule 110 cellular automaton
+      simulation<cite data-key="Cook-2004"></cite>. On parity, SEAD achieves perfect length
+      generalization via light-cone propagation. On addition, training on $L = 16$ yields 100%
+      accuracy at $L = 1{,}000{,}000$. On Rule 110, a Turing-complete CA, SEAD learns the
+      update rule without divergence.
+    </p>
+
+    <!-- ──────────────── 2. THREE POSTULATES ──────────────── -->
+
+    <h2 id="postulates">2. Three Postulates</h2>
+
+    <p>
+      We begin from a simple observation: physical systems that process spatially extended
+      information — from crystal growth to fluid dynamics to biological neural
+      networks<cite data-key="Anderson-1972"></cite> — all obey certain universal constraints.
+      We distill these into three postulates and ask: what is the most general neural
+      architecture that satisfies all three?
+    </p>
+
+    <h3 id="postulate-causality">2.1 Relativistic Causality (Locality)</h3>
+
+    <p>
+      <strong>Postulate 1.</strong> <em>Information propagates at finite speed. The update of any
+      cell depends only on a fixed-size local neighborhood, independent of the total system
+      size.</em>
+    </p>
+
+    <p>
+      In physical systems, causality is local: no signal travels faster than a finite maximum
+      speed. In the context of sequence processing, this means the state at position $i$ and
+      time $t+1$ can depend only on positions within some fixed radius $r$ at time $t$:
+    </p>
+
+    $$h_{t+1}(i) = f\bigl(h_t(i-r), \ldots, h_t(i), \ldots, h_t(i+r)\bigr)$$
+
+    <p>
+      This is the defining constraint of a cellular automaton. It immediately excludes
+      architectures with global receptive fields (such as full attention) from satisfying this
+      postulate. Information about distant positions can still influence a cell, but only after
+      sufficiently many time steps — propagating through a <em>light cone</em>, exactly as in
+      relativistic physics.
+    </p>
+
+    <p>
+      The practical consequence is that the receptive field is fixed at architecture time and
+      does not grow with input length. This is what makes length generalization structurally
+      possible: the update rule never "sees" the total sequence length, so it cannot overfit
+      to it.
+    </p>
+
+    <h3 id="postulate-symmetry">2.2 Spacetime Symmetry</h3>
+
+    <p>
+      <strong>Postulate 2.</strong> <em>The update rule is translation-invariant: the same
+      function is applied at every position and at every time step.</em>
+    </p>
+
+    <p>
+      This postulate has two components. Spatial translation invariance means that the update
+      rule does not depend on absolute position — it is shared across all cells (weight sharing).
+      Temporal translation invariance means the same rule applies at every time step — there is
+      no layer-dependent parameterization.
+    </p>
+
+    <p>
+      Spatial symmetry is the neural-network analogue of Noether's
+      theorem<cite data-key="Noether-1918"></cite>: translation invariance in space implies
+      conservation of a corresponding quantity. In practice, it means that patterns learned at
+      one position automatically transfer to all other positions. A model that uses different
+      weights at different positions (such as a Transformer with learned positional encodings)
+      breaks this symmetry and must re-learn the same computation at each position.
+    </p>
+
+    <p>
+      Temporal symmetry excludes deep feedforward networks, where each layer has independent
+      parameters. A system satisfying this postulate has a single rule applied iteratively,
+      not a sequence of distinct transformations. The number of iterations is not fixed at
+      architecture time; the system runs until it converges.
+    </p>
+
+    <h3 id="postulate-dissipation">2.3 Dissipation and Stability</h3>
+
+    <p>
+      <strong>Postulate 3.</strong> <em>The dynamical system must converge to a stable attractor.
+      The update rule includes a dissipative mechanism that prevents unbounded growth of
+      activations.</em>
+    </p>
+
+    <p>
+      An iterative system that applies the same rule indefinitely can diverge: activations may
+      grow without bound, oscillate, or exhibit chaotic behavior. Physical systems avoid this
+      through dissipation — energy loss that drives the system toward equilibrium.
+    </p>
+
+    <p>
+      In SEAD, dissipation is implemented through the sigmoid activation function $\sigma$,
+      which bounds all state values to $(0, 1)$. This is not merely a nonlinearity; it is a
+      <em>contraction</em> that ensures the iterative dynamics have a fixed point. The system
+      evolves toward an attractor state that encodes the answer; the answer is read out only
+      after convergence.
+    </p>
+
+    <p>
+      This "relax-and-project" mechanism — iterate until convergence, then read out — stands in
+      contrast to feedforward architectures that produce an answer in a single pass. The number
+      of relaxation steps adapts to the difficulty of the input: simple inputs converge quickly,
+      complex inputs require more steps, and the architecture imposes no upper bound.
+    </p>
+
+    <!-- ──────────────── 3. THE SEAD ARCHITECTURE ──────────────── -->
+
+    <h2 id="architecture">3. The SEAD Architecture</h2>
+
+    <p>
+      The three postulates jointly determine the architecture. Any neural network satisfying
+      Postulates 1–3 is necessarily a neural cellular automaton with shared weights, bounded
+      activations, and iterative convergence. We call the resulting architecture <strong>SEAD</strong>.
+    </p>
+
+    <p>
+      In its 1D form, SEAD operates on a sequence of cells $h_t(i) \in \mathbb{R}^C$, where
+      $C$ is the number of state channels. At $t = 0$, the grid is initialized to a uniform
+      state. At each step, the update rule is:
+    </p>
+
+    $$h_{t+1}(i) = \sigma\!\Bigl(W_h \cdot \mathrm{relu}\bigl(W_2 \cdot \mathrm{relu}(W_1 \cdot [\mathbf{e}_i;\, W_s\, h_t(i)])\bigr)\Bigr)$$
+
+    <p>
+      where $\mathbf{e}_i$ is the learned embedding of the token at position $i$, $W_s$ projects
+      the current state into the embedding space, $W_1$ is a local convolution kernel (radius $r$)
+      that gathers neighborhood information, $W_2$ is a pointwise nonlinear transformation,
+      $W_h$ is the output projection, and $\sigma$ is the sigmoid.
+    </p>
+
+    <p>
+      By construction, this architecture satisfies all three postulates:
+    </p>
+
+    <ul>
+      <li><strong>Causality:</strong> $W_1$ is a local convolution with fixed kernel size; the
+        receptive field per step is $2r + 1$ and does not depend on input length.</li>
+      <li><strong>Symmetry:</strong> All weights ($W_1, W_2, W_h, W_s$) are shared across
+        positions and time steps. Token identity enters only through the embedding $\mathbf{e}_i$,
+        not through position-dependent parameters.</li>
+      <li><strong>Dissipation:</strong> The sigmoid bounds all activations to $(0, 1)$, ensuring
+        the iterative dynamics contract toward a fixed point.</li>
+    </ul>
+
+    <p>
+      At inference time, the NCA iterates until convergence: $\max |h_{t+1} - h_t| < \epsilon$.
+      The answer is read from a designated output cell after the system has relaxed to its
+      attractor. Training uses a variable number of steps sampled uniformly, forcing the model
+      to produce correct outputs at any iteration depth beyond a minimum.
+    </p>
+
+    <!-- ──────────────── 4. EXPERIMENTS ──────────────── -->
+
+    <h2 id="experiments">4. Experiments</h2>
+
+    <p>
+      We evaluate SEAD on three tasks chosen to span a range of computational complexity: parity
+      (a function computable by finite automata augmented with a single counter), addition (an
+      algorithm requiring carry propagation), and Rule 110 (a Turing-complete cellular
+      automaton<cite data-key="Cook-2004"></cite>). In each case, we train on short sequences
+      and test on sequences far beyond the training distribution.
+    </p>
+
+    <h3 id="parity">4.1 Parity</h3>
+
+    <p>
+      The parity function computes the XOR of a binary input sequence. Despite its simplicity,
+      it is a canonical test of length generalization: the answer depends on every input bit,
+      and no shortcut based on local statistics can solve it for arbitrary lengths.
+    </p>
+
+    <p>
+      SEAD achieves perfect length generalization on parity. The mechanism is transparent:
+      information propagates through the 1D grid as a light cone, with the parity signal
+      traveling at one cell per time step from each end of the sequence toward the readout
+      position. The number of convergence steps scales linearly with input length, exactly
+      as predicted by the finite propagation speed of Postulate 1.
+    </p>
+
+    <figure class="l-page">
+      <img src="figures/parity_spacetime.png" alt="Parity task spacetime diagram showing light-cone propagation">
+      <figcaption>
+        <strong>Figure 1.</strong> Spacetime diagram of the parity task. Information propagates
+        as a light cone through the 1D grid: the parity signal travels at one cell per step,
+        and the system converges after the two wavefronts meet. Convergence steps scale linearly
+        with sequence length.
+      </figcaption>
+    </figure>
+
+    <h3 id="addition">4.2 Addition</h3>
+
+    <p>
+      Integer addition requires carry propagation across the full length of the operands. We
+      train SEAD on addition of numbers with $L = 16$ digits and test on inputs up to
+      $L = 1{,}000{,}000$ digits. SEAD achieves 100% accuracy across the entire range — a
+      scale-invariant generalization spanning five orders of magnitude beyond the training
+      distribution.
+    </p>
+
+    <figure class="l-page">
+      <img src="figures/addition_random_vs_adversarial.png" alt="Addition accuracy on random and adversarial inputs">
+      <figcaption>
+        <strong>Figure 2.</strong> Addition performance from $L = 16$ (training) to $L = 1{,}000{,}000$
+        (test). SEAD maintains 100% accuracy on both random and adversarial inputs across the
+        entire range.
+      </figcaption>
+    </figure>
+
+    <p>
+      An informative comparison arises between random and adversarial inputs. Random additions
+      rarely produce long carry chains, so the computation is locally bounded. Adversarial
+      inputs (e.g., adding 999...9 + 1) force carries to propagate across the full sequence.
+      SEAD handles both cases, but the internal dynamics differ visibly: adversarial inputs
+      produce wave-like propagation patterns where the carry signal travels across the grid,
+      while random inputs converge more uniformly.
+    </p>
+
+    <figure class="l-page">
+      <img src="figures/addition_random_vs_adv_wave.png" alt="Wave propagation comparison on random vs adversarial addition">
+      <figcaption>
+        <strong>Figure 3.</strong> Internal dynamics on addition: random inputs (left) versus
+        adversarial inputs (right). Adversarial inputs produce visible wave propagation as the
+        carry signal traverses the sequence; random inputs converge more uniformly due to the
+        absence of long carry chains.
+      </figcaption>
+    </figure>
+
+    <h3 id="rule110">4.3 Rule 110</h3>
+
+    <p>
+      Rule 110 is an elementary cellular automaton proven to be Turing-complete<cite data-key="Cook-2004"></cite>,
+      and widely studied in the theory of computation<cite data-key="Wolfram-2002"></cite>.
+      Learning to simulate Rule 110 is therefore a test of whether SEAD can learn an
+      arbitrary Turing-complete computation while maintaining stable dynamics.
+    </p>
+
+    <p>
+      SEAD successfully learns the Rule 110 update function. The dissipation mechanism
+      (Postulate 3) is critical here: without it, an iterative system attempting to simulate
+      a chaotic CA would diverge. The sigmoid activation bounds the dynamics, allowing the
+      system to faithfully reproduce the target CA's behavior step by step without
+      accumulating unbounded error.
+    </p>
+
+    <figure class="l-page">
+      <img src="figures/rule110_comparison.png" alt="Rule 110 ground truth vs SEAD prediction">
+      <figcaption>
+        <strong>Figure 4.</strong> Rule 110 simulation: ground truth (left) versus SEAD
+        prediction (right). SEAD learns the Turing-complete update rule and reproduces the
+        characteristic complex patterns without divergence.
+      </figcaption>
+    </figure>
+
+    <!-- ──────────────── 5. DISCUSSION ──────────────── -->
+
+    <h2 id="discussion">5. Discussion</h2>
+
+    <p>
+      The three postulates are not arbitrary design choices. They are physical constraints
+      that any spatially extended information-processing system must satisfy if it is to
+      operate reliably at arbitrary scale. Locality ensures that the computational cost per
+      cell is constant; symmetry ensures that what is learned at one position transfers to
+      all others; dissipation ensures that the iterative computation terminates.
+    </p>
+
+    <p>
+      This perspective reframes length generalization not as a property to be engineered into
+      a model, but as a <em>consequence</em> of respecting physical law. A Transformer violates
+      Postulate 1 (its attention is global) and Postulate 2 (positional encodings break spatial
+      symmetry). It is therefore not surprising, from this viewpoint, that Transformers struggle
+      with length generalization — they are architecturally incapable of it in the same way that
+      a faster-than-light signal is physically impossible.
+    </p>
+
+    <p>
+      The connection to Anderson's "More is Different"<cite data-key="Anderson-1972"></cite>
+      is deliberate. Anderson argued that the behavior of large systems cannot be understood
+      by extrapolating from small ones; new organizational principles emerge at each scale.
+      SEAD inverts this: by building in the right physical constraints from the start, behavior
+      learned at small scale <em>does</em> transfer to large scale, because the constraints
+      guarantee scale invariance.
+    </p>
+
+    <p>
+      <strong>Limitations.</strong> The postulates as stated apply most naturally to 1D sequence
+      tasks with local dependencies. Tasks requiring genuinely global computation in a single
+      step (such as sorting or certain graph problems) may need extensions to the framework.
+      The relax-and-project mechanism, while flexible, means that inference time grows with
+      input complexity — a tradeoff between generality and speed. The current experiments,
+      while spanning a range of complexity, are limited to well-defined algorithmic tasks;
+      the applicability to natural language remains an open question.
+    </p>
+
+    <!-- ──────────────── 6. CONCLUSION ──────────────── -->
+
+    <h2 id="conclusion">6. Conclusion</h2>
+
+    <p>
+      We have proposed three physics-inspired postulates — relativistic causality, spacetime
+      symmetry, and dissipation — and shown that they jointly derive a neural cellular automaton
+      architecture (SEAD) that achieves systematic length generalization. On parity, addition
+      ($L = 16 \to L = 1{,}000{,}000$ at 100% accuracy), and Rule 110, SEAD demonstrates that
+      length generalization is not an empirical trick but a structural consequence of respecting
+      physical constraints on information processing.
+    </p>
+
+    <p>
+      The key insight is that generalization across scale is not something to be added to a
+      model; it is something that emerges when the model's architecture is consistent with the
+      physics of spatially extended computation. The three postulates provide a principled
+      foundation — grounded in causality, symmetry, and stability — for understanding when
+      and why neural networks can generalize beyond their training distribution.
+    </p>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       APPENDIX
+       ════════════════════════════════════════════════════════ -->
+
+  <div class="sead-appendix">
+
+    <h3>Updates and Corrections</h3>
+    <p>If you see mistakes or want to suggest changes, please
+      <a href="https://github.com/sead-nca/paper-spatiotemporal-dynamics/issues">create an issue on GitHub</a>.</p>
+
+    <h3>Reuse</h3>
+    <p>This article is distributed under the
+      <a href="https://arxiv.org/licenses/nonexclusive-distrib/1.0/">arXiv.org perpetual, non-exclusive license</a>.
+      Source code is available on
+      <a href="https://github.com/sead-nca/paper-spatiotemporal-dynamics">GitHub</a>.
+      Figures reused from other sources don't fall under this license and can be
+      recognized by a note in their caption: "Figure from ...".</p>
+
+    <h3>Citation</h3>
+    <p>For attribution in academic contexts, please cite this work as:</p>
+    <pre><code>Zichao Wei, "On the Spatiotemporal Dynamics of Generalization in Neural Networks", arXiv:2602.01651, 2026.</code></pre>
+    <p>BibTeX citation:</p>
+    <pre><code>@misc{wei2026spatiotemporal,
+  author = {Zichao Wei},
+  title  = {On the Spatiotemporal Dynamics of Generalization in Neural Networks},
+  year   = {2026},
+  eprint = {2602.01651},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.LG}
+}</code></pre>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       BIBLIOGRAPHY (BibTeX — parsed by sead.js)
+       ════════════════════════════════════════════════════════ -->
+
+  <script type="text/bibtex">
+@inproceedings{Vaswani-2017,
+  author = {Ashish Vaswani and Noam Shazeer and Niki Parmar and Jakob Uszkoreit and Llion Jones and Aidan N. Gomez and Lukasz Kaiser and Illia Polosukhin},
+  title = {Attention Is All You Need},
+  booktitle = {NeurIPS},
+  year = {2017}
+}
+
+@article{Mordvintsev-2020,
+  author = {Alexander Mordvintsev and Ettore Randazzo and Eyvind Niklasson and Michael Levin},
+  title = {Growing Neural Cellular Automata},
+  journal = {Distill},
+  year = {2020},
+  url = {https://distill.pub/2020/growing-ca/}
+}
+
+@article{Cook-2004,
+  author = {Matthew Cook},
+  title = {Universality in Elementary Cellular Automata},
+  journal = {Complex Systems},
+  volume = {15},
+  number = {1},
+  pages = {1--40},
+  year = {2004},
+  doi = {10.25088/ComplexSystems.15.1.1}
+}
+
+@article{Anderson-1972,
+  author = {P. W. Anderson},
+  title = {More Is Different: Broken Symmetry and the Nature of the Hierarchical Structure of Science},
+  journal = {Science},
+  volume = {177},
+  number = {4047},
+  pages = {393--396},
+  year = {1972},
+  doi = {10.1126/science.177.4047.393}
+}
+
+@book{Wolfram-2002,
+  author = {Stephen Wolfram},
+  title = {A New Kind of Science},
+  publisher = {Wolfram Media},
+  year = {2002}
+}
+
+@article{Noether-1918,
+  author = {Emmy Noether},
+  title = {Invariante Variationsprobleme},
+  journal = {Nachrichten von der Gesellschaft der Wissenschaften zu G{\"o}ttingen},
+  pages = {235--257},
+  year = {1918}
+}
+  </script>
+
+</body>
+</html>
