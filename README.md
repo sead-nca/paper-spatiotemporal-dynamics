@@ -2,7 +2,7 @@
 
 Zichao Wei (Saarland University) · [arXiv:2602.01651v2](https://arxiv.org/abs/2602.01651v2)
 
-**[Paper Page](https://sead-nca.github.io/paper-spatiotemporal-dynamics/)** · [Markdown source](article/index.md)
+**[Paper Page](https://sead-nca.github.io/paper-spatiotemporal-dynamics/)** · [Markdown source](article/index.md) · [Discussion](https://github.com/sead-nca/paper-spatiotemporal-dynamics/discussions/1)
 
 ## Summary
 
@@ -25,7 +25,7 @@ paper-spatiotemporal-dynamics/
 
 ## Web edition
 
-The English text and figures follow the linked arXiv revision. The date on the page identifies that revision. The web edition uses [Quarto SEAD 0.1.0](https://github.com/sead-nca/quarto-sead/releases/tag/v0.1.0). The format is included in this repository.
+The English text and figures follow the linked arXiv revision. The date on the page identifies that revision. The web edition uses [Quarto SEAD 0.1.0](https://github.com/sead-nca/quarto-sead/releases/tag/v0.1.0). The bundled format adds a discussion link and loads giscus near the end of the online article. Translations and revisions share the GitHub thread specified by `sead-discussion` in the manuscript. Opening the downloaded HTML locally skips the comment embed.
 
 To rebuild the page with Quarto 1.11.9, run these commands from the repository root.
 

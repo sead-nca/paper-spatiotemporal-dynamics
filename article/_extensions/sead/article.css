@@ -227,3 +227,14 @@ body d-article .work-card:has(.plate) + h2{margin-top:1.2em}
 .discussion .giscus,main > .giscus{grid-column:text;margin:44px auto 0;width:min(704px,calc(100% - 32px))}
 body d-article .work-card:focus-within{outline:2px solid var(--green);outline-offset:5px}
 body d-article .work-card > p:last-child a:after{white-space:nowrap}
+
+/* One discussion per work, including translations and revisions. */
+.edition nav a.to-thread:after{content:"↓"}
+.thread{grid-column:text;min-width:0;margin-top:3rem;border-top:1px solid var(--hair)}
+.thread-heading{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0}
+.thread-heading h2{margin:0;color:var(--pine);font:500 30px/1.2 var(--serif);letter-spacing:-.025em}
+.thread-heading a{color:var(--green);font:500 13px var(--sans);text-decoration:none}
+.thread-heading a:hover{text-decoration:underline;text-underline-offset:4px}
+.thread .giscus[hidden]{display:block;visibility:hidden;min-height:0;max-height:0;overflow:hidden}
+@media(max-width:385px){.edition:has(.to-thread) nav{gap:9px}.edition nav a:has(~ .to-thread):after{content:none}}
+@media print{#sead-discussion{display:none}}

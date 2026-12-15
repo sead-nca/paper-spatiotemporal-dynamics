@@ -79,7 +79,7 @@ $for(include-before)$$include-before$$endfor$
 </svg>
 SEAD</a>
 $if(categories)$<span class="kind">$for(categories)$$it$$sep$ · $endfor$</span>$endif$
-<nav>$for(other-links)$<a href="$it.href$">$it.text$</a>$endfor$</nav>
+<nav>$for(other-links)$<a href="$it.href$">$it.text$</a>$endfor$$if(sead-discussion)$<a class="to-thread" href="#sead-discussion">Discuss</a>$endif$</nav>
 </div>
 </header>
 <main id="quarto-content">
@@ -99,7 +99,61 @@ $if(abstract)$$abstract$$endif$
 $if(toc)$<nav id="TOC" role="doc-toc">$table-of-contents$</nav>$endif$
 $body$
 </d-article>
-$if(comments.giscus)$
+$if(sead-discussion)$
+<section class="base-grid" id="sead-discussion" aria-labelledby="discussion-heading">
+  <div class="thread">
+    <div class="thread-heading">
+      <h2 id="discussion-heading">Discussion</h2>
+      <a href="https://github.com/$sead-discussion.repo$/discussions/$sead-discussion.number$">GitHub ↗</a>
+    </div>
+    <div class="giscus" id="giscus" hidden
+         data-repo="$sead-discussion.repo$" data-repo-id="$sead-discussion.repo-id$"
+         data-category="$sead-discussion.category$" data-category-id="$sead-discussion.category-id$"
+         data-mapping="number" data-term="$sead-discussion.number$"></div>
+  </div>
+</section>
+<script>
+(() => {
+  const box = document.getElementById('giscus');
+  const zh = document.documentElement.lang.startsWith('zh');
+  if (zh) {
+    document.getElementById('discussion-heading').textContent = '讨论';
+    document.querySelector('.edition .to-thread').textContent = '讨论';
+  }
+  if (!['http:', 'https:'].includes(location.protocol)) return;
+
+  // Keep the GitHub link usable without loading a third party in local copies.
+  function load() {
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    Object.assign(script.dataset, box.dataset, {
+      theme: 'light', lang: zh ? 'zh-CN' : 'en',
+      inputPosition: 'top', reactionsEnabled: '1', emitMetadata: '1'
+    });
+    document.body.appendChild(script);
+  }
+  window.addEventListener('message', event => {
+    if (event.origin !== 'https://giscus.app' ||
+        event.source !== box.querySelector('iframe')?.contentWindow) return;
+    const message = event.data?.giscus;
+    if (message?.error) box.hidden = true;
+    else if (message?.discussion?.id) box.hidden = false;
+  });
+  if (!('IntersectionObserver' in window) || new URLSearchParams(location.search).has('giscus')) {
+    load();
+  } else {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      load();
+    }, {rootMargin:'500px'});
+    observer.observe(box.parentElement);
+  }
+})();
+</script>
+$elseif(comments.giscus)$
 <section class="discussion base-grid" aria-label="Discussion">
   <div class="giscus"></div>
 </section>

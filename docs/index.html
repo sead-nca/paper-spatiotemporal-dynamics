@@ -856,6 +856,16 @@ body d-article .work-card:has(.plate) > p:first-child{margin:0;text-wrap:balance
 .discussion .giscus,main > .giscus{grid-column:text;margin:44px auto 0;width:min(704px,calc(100% - 32px))}
 body d-article .work-card:focus-within{outline:2px solid var(--green);outline-offset:5px}
 body d-article .work-card > p:last-child a:after{white-space:nowrap}
+
+.edition nav a.to-thread:after{content:"↓"}
+.thread{grid-column:text;min-width:0;margin-top:3rem;border-top:1px solid var(--hair)}
+.thread-heading{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0}
+.thread-heading h2{margin:0;color:var(--pine);font:500 30px/1.2 var(--serif);letter-spacing:-.025em}
+.thread-heading a{color:var(--green);font:500 13px var(--sans);text-decoration:none}
+.thread-heading a:hover{text-decoration:underline;text-underline-offset:4px}
+.thread .giscus[hidden]{display:block;visibility:hidden;min-height:0;max-height:0;overflow:hidden}
+@media(max-width:385px){.edition:has(.to-thread) nav{gap:9px}.edition nav a:has(~ .to-thread):after{content:none}}
+@media print{#sead-discussion{display:none}}
 </style>
 <style type="text/css">body d-article #abstract{margin-top:0.9em;font-size:27px}
 body d-article > div[id^=data-]{grid-column:middle}
@@ -984,7 +994,7 @@ body d-article .math.display{overflow-x:auto}
 </svg>
 SEAD</a>
 <span class="kind">Preprint</span>
-<nav><a href="https://arxiv.org/abs/2602.01651v2">arXiv v2</a><a href="https://github.com/sead-nca/paper-spatiotemporal-dynamics">Code</a></nav>
+<nav><a href="https://arxiv.org/abs/2602.01651v2">arXiv v2</a><a href="https://github.com/sead-nca/paper-spatiotemporal-dynamics">Code</a><a class="to-thread" href="#sead-discussion">Discuss</a></nav>
 </div>
 </header>
 <main id="quarto-content">
@@ -1574,6 +1584,56 @@ The locus of computation is defined as a continuous spacetime manifold <math dis
 </div>
 </div>
 </d-article>
+<section class="base-grid" id="sead-discussion" aria-labelledby="discussion-heading">
+  <div class="thread">
+    <div class="thread-heading">
+      <h2 id="discussion-heading">Discussion</h2>
+      <a href="https://github.com/sead-nca/paper-spatiotemporal-dynamics/discussions/1">GitHub ↗</a>
+    </div>
+    <div class="giscus" id="giscus" hidden data-repo="sead-nca/paper-spatiotemporal-dynamics" data-repo-id="R_kgDOSIzETA" data-category="General" data-category-id="DIC_kwDOSIzETM4DNfWW" data-mapping="number" data-term="1"></div>
+  </div>
+</section>
+<script>
+(() => {
+  const box = document.getElementById('giscus');
+  const zh = document.documentElement.lang.startsWith('zh');
+  if (zh) {
+    document.getElementById('discussion-heading').textContent = '讨论';
+    document.querySelector('.edition .to-thread').textContent = '讨论';
+  }
+  if (!['http:', 'https:'].includes(location.protocol)) return;
+
+  // Keep the GitHub link usable without loading a third party in local copies.
+  function load() {
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    Object.assign(script.dataset, box.dataset, {
+      theme: 'light', lang: zh ? 'zh-CN' : 'en',
+      inputPosition: 'top', reactionsEnabled: '1', emitMetadata: '1'
+    });
+    document.body.appendChild(script);
+  }
+  window.addEventListener('message', event => {
+    if (event.origin !== 'https://giscus.app' ||
+        event.source !== box.querySelector('iframe')?.contentWindow) return;
+    const message = event.data?.giscus;
+    if (message?.error) box.hidden = true;
+    else if (message?.discussion?.id) box.hidden = false;
+  });
+  if (!('IntersectionObserver' in window) || new URLSearchParams(location.search).has('giscus')) {
+    load();
+  } else {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      load();
+    }, {rootMargin:'500px'});
+    observer.observe(box.parentElement);
+  }
+})();
+</script>
 </main>
 <!--
 Distill Template v2, Copyright 2018 The Distill Template Authors.

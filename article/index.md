@@ -23,6 +23,12 @@ other-links:
     href: https://arxiv.org/abs/2602.01651v2
   - text: Code
     href: https://github.com/sead-nca/paper-spatiotemporal-dynamics
+sead-discussion:
+  repo: sead-nca/paper-spatiotemporal-dynamics
+  repo-id: R_kgDOSIzETA
+  category: General
+  category-id: DIC_kwDOSIzETM4DNfWW
+  number: 1
 css: edition.css
 ---
 
