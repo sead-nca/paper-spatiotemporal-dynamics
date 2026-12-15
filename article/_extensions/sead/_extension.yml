@@ -1,0 +1,16 @@
+title: SEAD
+version: 0.1.0
+contributes:
+  formats:
+    html:
+      minimal: true
+      template: article.html
+      filters: [cards.lua, article.lua]
+      css: [distill-v2.css, article.css]
+      section-divs: false
+      html-math-method: mathml
+      embed-resources: true
+      link-citations: true
+      csl: distill.csl
+      reference-section-title: References
+      title-block-categories: false

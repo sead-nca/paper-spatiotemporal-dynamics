@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html$if(lang)$ lang="$lang$"$endif$$if(dir)$ dir="$dir$"$endif$>
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="quarto-$quarto-version$">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$pagetitle$</title>
+$for(author-meta)$<meta name="author" content="$author-meta$">
+$endfor$
+$if(description-meta)$<meta name="description" content="$description-meta$">$endif$
+$if(date-meta)$<meta name="dcterms.date" content="$date-meta$">$endif$
+$if(doi)$<meta name="citation_doi" content="$doi$">$endif$
+<style>$styles.html()$</style>
+<!-- htmldependencies:E3FAD763 -->
+$for(header-includes)$$header-includes$
+$endfor$
+$math$
+$for(css)$<link rel="stylesheet" href="$css$">
+$endfor$
+</head>
+<body>
+$for(include-before)$$include-before$$endfor$
+<header class="edition base-grid" id="start">
+<div class="line">
+<a class="journal" href="$if(sead-home)$$sead-home$$else$#start$endif$"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="36" height="36" aria-hidden="true">
+  <defs>
+    <linearGradient id="qingzhu" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A3E40"/>
+      <stop offset="100%" stop-color="#2B7A78"/>
+    </linearGradient>
+    <linearGradient id="fengyun" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B88A44"/>
+      <stop offset="100%" stop-color="#EAB34D"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <!-- Mask: outer diamond with inner diamond hole -->
+    <mask id="ring">
+      <polygon points="128,50 206,128 128,206 50,128" fill="white"/>
+      <polygon points="128,68 188,128 128,188 68,128" fill="black"/>
+    </mask>
+  </defs>
+
+  <!-- Guide lines -->
+  <path d="M 128 40 L 128 216 M 40 128 L 216 128"
+        stroke="#1A3E40" stroke-width="1" stroke-dasharray="4 8" opacity="0.5" fill="none"/>
+  <circle cx="128" cy="128" r="70" fill="none"
+          stroke="#1A3E40" stroke-width="1" stroke-dasharray="2 6"/>
+
+  <!-- Outer diamond ring — gold, with cutout via mask -->
+  <polygon points="128,50 206,128 128,206 50,128"
+           fill="url(#fengyun)" filter="url(#glow)" opacity="0.8"
+           mask="url(#ring)"/>
+
+  <!-- Middle diamond — teal -->
+  <polygon points="128,82 174,128 128,174 82,128" fill="url(#qingzhu)"/>
+
+  <!-- Center diamond — gold -->
+  <polygon points="128,105 151,128 128,151 105,128" fill="url(#fengyun)"/>
+
+  <!-- Fragments — top-left -->
+  <rect x="64" y="64" width="16" height="16" fill="url(#qingzhu)" transform="rotate(45 72 72)"/>
+  <rect x="45" y="85" width="8" height="8" fill="url(#fengyun)" transform="rotate(15 49 89)"/>
+  <circle cx="85" cy="55" r="3" fill="url(#fengyun)"/>
+
+  <!-- Fragments — bottom-right -->
+  <rect x="176" y="176" width="16" height="16" fill="url(#qingzhu)" transform="rotate(45 184 184)"/>
+  <rect x="195" y="155" width="10" height="10" fill="url(#fengyun)" transform="rotate(75 200 160)"/>
+  <circle cx="165" cy="195" r="4" fill="url(#fengyun)"/>
+
+  <!-- Fragments — top-right -->
+  <polygon points="195,65 205,75 195,85 185,75" fill="url(#qingzhu)"/>
+  <circle cx="210" cy="95" r="2" fill="url(#fengyun)"/>
+
+  <!-- Fragments — bottom-left -->
+  <polygon points="61,195 71,205 61,215 51,205" fill="url(#qingzhu)"/>
+</svg>
+SEAD</a>
+$if(categories)$<span class="kind">$for(categories)$$it$$sep$ · $endfor$</span>$endif$
+<nav>$for(other-links)$<a href="$it.href$">$it.text$</a>$endfor$</nav>
+</div>
+</header>
+<main id="quarto-content">
+<d-title class="wide">
+$if(title)$<h1>$title$</h1>$endif$
+$if(subtitle)$<p>$subtitle$</p>$endif$
+<div class="credit">
+$for(by-author)$
+<span class="who">$if(it.url)$<a href="$it.url$">$it.name.literal$</a>$else$$it.name.literal$$endif$</span>
+$if(it.affiliations)$<span class="where">$for(by-author.affiliations)$$it.name$$sep$, $endfor$</span>$endif$
+$endfor$
+$if(date)$<time>$date$</time>$endif$
+</div>
+</d-title>
+<d-article>
+$if(abstract)$$abstract$$endif$
+$if(toc)$<nav id="TOC" role="doc-toc">$table-of-contents$</nav>$endif$
+$body$
+</d-article>
+$if(comments.giscus)$
+<section class="discussion base-grid" aria-label="Discussion">
+  <div class="giscus"></div>
+</section>
+$endif$
+</main>
+$sead-notices$
+<script>
+(() => {
+  const links = document.querySelectorAll('d-article a:is([role=doc-biblioref],.footnote-ref)');
+  if (!links.length) return;
+  const tip = document.createElement('div');
+  tip.className = 'd-preview';
+  tip.hidden = true;
+  document.body.append(tip);
+  let openedAt;
+  const close = () => {tip.hidden = true};
+  for (const link of links) {
+    const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    if (!target) continue;
+    function open() {
+      const r = link.getBoundingClientRect();
+      openedAt = window.scrollY;
+      tip.textContent = target.textContent.trim();
+      tip.hidden = false;
+      tip.style.left = Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left))+'px';
+      tip.style.top = (r.bottom+tip.offsetHeight+12<innerHeight ? r.bottom+6 : r.top-tip.offsetHeight-6)+'px';
+    }
+    link.addEventListener('mouseenter',open);
+    link.addEventListener('focus',open);
+    link.addEventListener('mouseleave',close);
+    link.addEventListener('blur',close);
+  }
+  window.addEventListener('scroll',()=>{if(window.scrollY!==openedAt)close()},{passive:true});
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+})();
+</script>
+$for(include-after)$$include-after$$endfor$
+</body>
+</html>

@@ -1,0 +1,12 @@
+body d-article #abstract{margin-top:0.9em;font-size:27px}
+body d-article > div[id^=data-]{grid-column:middle}
+body d-article > div[id^=data-] table{margin:1em auto;max-width:100%;width:fit-content}
+body d-article > div[id^=data-] table td{vertical-align:top}
+body d-article #nca-demo{border-top:1px solid var(--pine);margin:0 0 1em;color:var(--pine)}
+#nca-demo .demo-status{font:13px var(--sans);color:var(--muted);padding:16px 0}
+#nca-demo .demo-inputs{gap:.65em}
+#nca-demo .demo-controls{flex-wrap:wrap}
+body d-article :is(h2,h3,h4){overflow-wrap:break-word}
+body d-article a {overflow-wrap:anywhere}
+body d-article .citation{white-space:normal}
+body d-article .math.display{overflow-x:auto}

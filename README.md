@@ -1,8 +1,8 @@
 # On the Spatiotemporal Dynamics of Generalization in Neural Networks
 
-Companion repository for the paper by Zichao Wei (Saarland University).
+Zichao Wei (Saarland University) · [arXiv:2602.01651v2](https://arxiv.org/abs/2602.01651v2)
 
-**[Paper Page](https://sead-nca.github.io/paper-spatiotemporal-dynamics/)** — Distill-style article.
+**[Paper Page](https://sead-nca.github.io/paper-spatiotemporal-dynamics/)** · [Markdown source](article/index.md)
 
 ## Summary
 
@@ -17,10 +17,21 @@ Validated on:
 
 ```
 paper-spatiotemporal-dynamics/
-└── docs/                          GitHub Pages site
-    ├── index.html                 Paper page (Distill-style)
-    ├── figures/                   Paper figures
-    └── shared/                    CSS + JS framework
+├── article/                 Quarto source, references, figures and local format
+└── docs/                    GitHub Pages
+    ├── index.html           Standalone HTML edition
+    └── …                    Earlier assets retained for existing links
+```
+
+## Web edition
+
+The English text and figures follow the linked arXiv revision. The date on the page identifies that revision. The web edition uses [Quarto SEAD 0.1.0](https://github.com/sead-nca/quarto-sead/releases/tag/v0.1.0). The format is included in this repository.
+
+To rebuild the page with Quarto 1.11.9, run these commands from the repository root.
+
+```sh
+quarto render article/index.md
+cp article/index.html docs/index.html
 ```
 
 ## License

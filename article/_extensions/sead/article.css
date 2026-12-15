@@ -1,0 +1,229 @@
+@font-face{font-family:Inter;src:url(inter.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url(source-serif-4.woff2);font-weight:200 900;font-display:swap}
+/* The Growing CA title spans the middle track above the interactive. */
+d-title.wide > :is(h1,p) { grid-column: middle }
+d-title > :is(h1,p), d-article > * { min-width: 0; overflow-wrap: anywhere }
+main { padding-bottom: 4rem }
+d-article :is(img,video,canvas,svg) { max-width: 100%; height: auto }
+d-article :is(.column-page,.column-page-outset) { grid-column: page }
+d-article .column-screen { grid-column: screen }
+d-article .column-body-outset { grid-column: middle }
+d-article :is(.column-margin,.aside) {
+  grid-column: gutter;
+  color: rgba(0,0,0,.6);
+  font-size: 12px;
+  line-height: 1.6em;
+}
+d-article table { display: block; overflow-x: auto; overflow-wrap: normal }
+d-article p:has(> math[display=block]), d-article .math.display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+d-article .citation, d-article a.footnote-ref {
+  font-size: 75%;
+  color: hsla(206,90%,20%,.7);
+  line-height: 1.1;
+  position: relative;
+  top: -2px;
+  margin: 0 2px;
+}
+d-article .citation a, d-article .footnote-ref { border: none }
+d-article .citation a:hover { text-decoration: underline }
+d-article :is(#refs,.footnotes) {
+  font-size: .8rem;
+  line-height: 1.7em;
+  color: rgba(0,0,0,.6);
+}
+#refs .csl-entry { margin-bottom: 1em }
+#refs .csl-left-margin { float: left; width: 2em }
+#refs .csl-right-inline { margin-left: 2em }
+d-article .footnotes { margin: 2em 0 }
+@media print {
+  .edition nav { display: none }
+}
+d-article #bibliography {
+  border-top: 1px solid rgba(0,0,0,.1);
+  margin: 3rem 0 1rem;
+  padding-top: 2rem;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(0,0,0,.65);
+}
+.d-preview {
+  position: fixed;
+  z-index: 4;
+  width: min(320px, 85vw);
+  box-sizing: border-box;
+  background: white;
+  padding: 14px 16px;
+  color: #333;
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 1px 5px rgba(0,0,0,.25);
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  max-height: 40vh;
+  overflow: hidden;
+}
+/* Leave space for MathML superscripts when a long equation needs scrolling. */
+d-article p:has(> math[display=block]) {
+  padding-block: .5em;
+  margin-block: -.5em .5em;
+}
+
+:root {
+  --serif:"Source Serif 4", Georgia, serif;
+  --sans:"Inter", system-ui, sans-serif;
+  --pine:#172b29;
+  --muted:#586763;
+  --hair:#d6dddb;
+  --green:#24655f;
+}
+:target {scroll-margin-top:40px}
+main {padding-bottom:8rem}
+.edition .line,.credit{grid-column:middle}
+.edition .line,.journal,.edition nav,.credit{display:flex;align-items:center}
+.edition .line{height:74px;color:var(--pine);font:13px var(--sans)}
+.journal,.edition nav a{text-decoration:none;color:inherit}
+.journal{font:600 19px var(--serif);letter-spacing:.085em}
+.journal svg{margin-left:-7px}
+.edition .kind{margin-left:20px;padding-left:20px;border-left:1px solid var(--hair);color:var(--muted)}
+.edition nav{margin-left:auto;gap:24px}
+.edition nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.edition nav a:after{content:'↗';margin-left:5px;font-size:12px;color:var(--muted)}
+body d-title.wide{padding:27px 0 0}
+body d-title.wide > h1{
+  color:var(--pine);
+  font:500 clamp(40px,4.35vw,56px)/1.07 var(--serif);
+  letter-spacing:-.038em;
+  text-wrap:balance;
+  margin-bottom:22px!important;
+}
+.credit{font:13.5px/1.6 var(--sans);color:var(--muted);gap:16px;margin-bottom:32px}
+.credit .who{font-weight:550;color:var(--pine)}
+.credit time{margin-left:auto}
+.credit .where:before{content:'·';margin-right:16px}
+body d-article{
+  border:none;
+  padding-top:0;
+  color:#26302f;
+  font:18.5px/1.66 var(--serif);
+}
+body d-article .lead-caption{
+  grid-column:middle;
+  margin:7px 0 12px;
+  padding:0 0 22px;
+  font:13px/1.6 var(--sans);
+  color:var(--muted);
+  border-bottom:1px solid var(--hair);
+}
+body d-article :is(h2,h3){
+  color:var(--pine);text-wrap:balance;
+  letter-spacing:-.025em;
+  border:none;
+  font:550 26px/1.2 var(--serif);
+  padding:0;
+  margin:1.25em 0 .58em;
+}
+body d-article h2{
+  position:relative;
+  font-size:36px;
+  font-weight:500;
+  margin-top:1.42em;
+}
+.number{font-weight:400;color:var(--green)}
+body d-article strong{font-weight:650}
+body d-article .citation{white-space:nowrap;font:550 .68em/1.2 var(--sans);color:var(--green);vertical-align:.18em}
+body d-article .quarto-figure{grid-column:middle}
+body figure{margin:1.4em 0 .4em}
+body figure p{margin:0}
+body d-article .legend-text{
+  font:13.5px/1.65 var(--sans);
+  color:var(--muted);
+  padding:0 0 1.4em;
+  margin:0 0 2em;
+  border-bottom:1px solid var(--hair)
+}
+body d-article :is(table,#refs){font:14px/1.65 var(--sans)}
+body d-article table{grid-column:middle}
+body d-article td,body d-article th{font-size:14px;padding:.55em .7em}
+body d-article pre{font:13px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+body d-article hr{grid-column:text;margin:2.4em 0 .4em}
+body d-article math{font-size:1.035em}
+@media(max-width:1179px) {
+  body d-article{font-size:17px}
+  body d-title.wide > h1{font-size:39px}
+}
+@media(max-width:767px){
+  .edition .line{height:55px}
+  .edition nav{gap:14px;font-size:12px}
+  .edition .kind{display:none}
+  .credit{font-size:12px;gap:3px 8px;flex-wrap:wrap;margin-bottom:24px}
+  .credit .where:before{margin-right:8px}
+  .credit time{margin-left:0}
+  .credit time:before{content:'·';margin-right:8px}
+  body d-title.wide > h1{font-size:clamp(29px,8.5vw,39px);margin-bottom:15px!important}
+  body d-title.wide{padding-top:22px}
+  body d-article h2{font-size:29px}
+  body d-article h3{font-size:22px}
+  body d-article .lead-caption{font-size:12px}
+}
+@media(max-width:365px) {
+  .credit time{flex-basis:100%}
+  .credit time:before{display:none}
+}
+.credit {flex-wrap:wrap}
+.credit:empty,.credit:not(:has(*)){display:none}
+.credit .who a{color:inherit}
+.credit time:first-child{margin-left:0}
+.credit time:first-child:before{display:none}
+d-title.wide:not(:has(.credit *)){margin-bottom:14px}
+body d-article .interactive {grid-column:middle}
+body d-article :is(.legend-text,.lead-caption) p{font:inherit;margin:0;text-wrap:pretty}
+body d-article :is(.quarto-figure,figure):has(+ .legend-text) figcaption,
+body d-article .interactive figcaption{display:none}
+body d-article figcaption{font:13.5px/1.65 var(--sans);color:var(--muted);margin:1em 0}
+body d-article .quarto-figure img{display:block}
+body d-article p{overflow-wrap:break-word}
+body d-article :is(.footnotes,#refs) {color:var(--muted);font:14px/1.65 var(--sans)}
+body d-article .work-card {
+  position:relative; border-block:1px solid var(--hair);padding:24px 0;
+  color:var(--pine);margin:1.6em 0;grid-column:text
+}
+body d-article .work-card + .work-card {border-top:none;margin-top:-1.6em}
+body d-article .work-card p{margin:0 0 .45em}
+body d-article .work-card p:first-child strong{font:550 1.32em/1.35 var(--serif)}
+body d-article .work-card p:last-child{margin:1em 0 0;font:500 13px/1.55 var(--sans)}
+body d-article .work-card p:last-child a{color:var(--green);border:0}
+body d-article .work-card p:last-child a:after{content:" ↗"}
+body d-article .work-card p:last-child a:hover{text-decoration:underline;text-underline-offset:.25em}
+body:lang(zh) {--serif:"Source Serif 4","Noto Serif CJK SC","Songti SC",serif}
+body:lang(zh) d-article {line-height:1.9}
+body:lang(zh) d-title.wide > h1 {letter-spacing:-.02em;line-height:1.24}
+body:lang(zh) d-article .work-card p:first-child strong{font-weight:600}
+@media(min-width:768px) and (max-width:1179px){body d-article .interactive{grid-column:page}}
+@media print{body d-article .interactive[hidden]{display:block!important}body d-article .interactive[data-panel]{display:none!important}}
+body d-article .work-card:has(.plate){
+  display:grid;grid-column:middle;grid-template-columns:minmax(0,1fr) 21%;
+  column-gap:6%;align-items:center;margin-block:0;padding:32px 0
+}
+body d-article .work-card:has(.plate) > :not(:has(.plate)){grid-column:1}
+body d-article .work-card:has(.plate) > :has(.plate) {grid-column:2;grid-row:1/4;margin:0}
+body d-article .work-card:has(.plate) :is(figure,figure p){margin:0}
+body d-article .work-card:has(.plate) figcaption{display:none}
+body d-article .work-card .plate {max-width:100%;margin:auto}
+body d-article .work-card:not(:has(p:not(:last-child) a)) > p:last-child > a:only-child:before {content:'';position:absolute;inset:0;z-index:1}
+body d-article .work-card:hover p:first-child strong{color:var(--green)}
+body d-article .work-card:has(.plate) + h2{margin-top:1.2em}
+@media(max-width:680px){
+  body d-article .work-card:has(.plate){grid-template-columns:minmax(0,1fr) 26%;padding:22px 0;gap:12px 5%}
+  body d-article .work-card:has(.plate) > :has(.plate){grid-row:1}
+  body d-article .work-card:has(.plate) > p:not(:first-child){grid-column:1/-1;margin:0}
+  body d-article .work-card:has(.plate) > p:first-child{margin:0;text-wrap:balance}
+}
+
+.discussion .giscus,main > .giscus{grid-column:text;margin:44px auto 0;width:min(704px,calc(100% - 32px))}
+body d-article .work-card:focus-within{outline:2px solid var(--green);outline-offset:5px}
+body d-article .work-card > p:last-child a:after{white-space:nowrap}

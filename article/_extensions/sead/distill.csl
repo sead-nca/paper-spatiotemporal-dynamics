@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" default-locale="en-US">
+  <info>
+    <title>Quarto Distill numeric</title>
+    <id>urn:uuid:1e02359e-a65a-41f3-88ce-fceae7623caa</id>
+    <updated>2026-12-14T00:00:00Z</updated>
+  </info>
+  <citation>
+    <layout prefix="[" suffix="]" delimiter=", ">
+      <text variable="citation-number"/>
+      <text variable="locator" prefix=", "/>
+    </layout>
+  </citation>
+  <bibliography second-field-align="flush">
+    <layout>
+      <text variable="citation-number" suffix="."/>
+      <group delimiter=". " suffix=".">
+        <text variable="title" font-weight="bold"/>
+        <names variable="author">
+          <name and="text" initialize-with=". " name-as-sort-order="all"/>
+          <substitute><names variable="editor"/></substitute>
+        </names>
+        <group delimiter=", ">
+          <text variable="container-title"/>
+          <text variable="publisher"/>
+          <text variable="volume" prefix="Vol. "/>
+          <text variable="issue" prefix="No. "/>
+          <text variable="page" prefix="pp. "/>
+          <date variable="issued"><date-part name="year"/></date>
+        </group>
+      </group>
+      <choose>
+        <if variable="DOI"><text variable="DOI" prefix=" https://doi.org/"/></if>
+        <else><text variable="URL" prefix=" "/></else>
+      </choose>
+    </layout>
+  </bibliography>
+</style>
